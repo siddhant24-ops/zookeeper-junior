@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ZooKeeper Junior 🦁</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #87CEEB;
+    --grass: #5DBB63;
+    --dark-grass: #3A9E42;
+    --sun: #FFD700;
+    --brown: #8B5E3C;
+    --cream: #FFF8E7;
+    --pink: #FF8FAB;
+    --purple: #B388FF;
+    --orange: #FF9A3C;
+    --teal: #26C6DA;
+    --red: #FF6B6B;
+    --yellow: #FFE066;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+
+  body {
+    font-family: 'Baloo 2', cursive;
+    background: var(--sky);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  /* ========== SCREENS ========== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ========== TITLE SCREEN ========== */
+  #title-screen {
+    background: linear-gradient(180deg, #87CEEB 0%, #B8E4FF 40%, #5DBB63 40%, #3A9E42 100%);
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .clouds { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.9;
+    animation: floatCloud linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .cloud:nth-child(1) { width: 120px; height: 40px; top: 8%; left: -130px; animation-duration: 20s; }
+  .cloud:nth-child(1)::before { width: 60px; height: 60px; top: -30px; left: 15px; }
+  .cloud:nth-child(1)::after { width: 45px; height: 45px; top: -20px; left: 50px; }
+  .cloud:nth-child(2) { width: 90px; height: 30px; top: 18%; left: -100px; animation-duration: 28s; animation-delay: -8s; }
+  .cloud:nth-child(2)::before { width: 45px; height: 45px; top: -22px; left: 10px; }
+  .cloud:nth-child(2)::after { width: 35px; height: 35px; top: -15px; left: 40px; }
+  .cloud:nth-child(3) { width: 100px; height: 35px; top: 5%; left: -110px; animation-duration: 24s; animation-delay: -15s; }
+  .cloud:nth-child(3)::before { width: 50px; height: 50px; top: -25px; left: 12px; }
+  .cloud:nth-child(3)::after { width: 40px; height: 40px; top: -18px; left: 45px; }
+
+  @keyframes floatCloud { from { left: -150px; } to { left: 110%; } }
+
+  .sun-decoration {
+    position: absolute; top: 5%; right: 5%;
+    width: 70px; height: 70px;
+    background: var(--sun);
+    border-radius: 50%;
+    box-shadow: 0 0 0 8px rgba(255,215,0,0.3), 0 0 0 16px rgba(255,215,0,0.15);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+
+  .title-content { text-align: center; position: relative; z-index: 2; }
+
+  .title-emoji { font-size: 5rem; animation: bounce 2s ease-in-out infinite; display: block; margin-bottom: -10px; }
+  @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-18px);} }
+
+  .game-title {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    font-size: clamp(2.4rem, 8vw, 3.5rem);
+    color: white;
+    text-shadow: 3px 3px 0 #3A9E42, 5px 5px 0 rgba(0,0,0,0.15);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .game-subtitle {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff8e7;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    margin-bottom: 28px;
+  }
+
+  .animal-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 28px; }
+  .mini-animal {
+    font-size: 2.2rem;
+    animation: wiggle 2s ease-in-out infinite;
+    display: inline-block;
+  }
+  .mini-animal:nth-child(2) { animation-delay: 0.3s; }
+  .mini-animal:nth-child(3) { animation-delay: 0.6s; }
+  .mini-animal:nth-child(4) { animation-delay: 0.9s; }
+  .mini-animal:nth-child(5) { animation-delay: 1.2s; }
+  @keyframes wiggle { 0%,100%{transform:rotate(-8deg);} 50%{transform:rotate(8deg);} }
+
+  .play-btn {
+    background: linear-gradient(135deg, #FF9A3C, #FF6B6B);
+    color: white;
+    border: none;
+    padding: 18px 55px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.7rem;
+    font-weight: 800;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c44d1a, 0 8px 20px rgba(0,0,0,0.2);
+    transition: transform 0.1s, box-shadow 0.1s;
+    letter-spacing: 1px;
+  }
+  .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c44d1a; }
+
+  .grass-ground {
+    position: absolute; bottom: 0; left: 0; width: 100%;
+    height: 80px;
+    background: var(--dark-grass);
+    border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+  }
+  .flowers { position: absolute; bottom: 10px; left: 0; width: 100%; display: flex; justify-content: space-around; font-size: 1.4rem; }
+
+  /* ========== ZOO SCREEN ========== */
+  #zoo-screen {
+    background: linear-gradient(180deg, #87CEEB 0%, #B8E4FF 35%, #5DBB63 35%);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 3px solid #5DBB63;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .zoo-name {
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: #3A9E42;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+  }
+
+  .happiness-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .happiness-label { font-size: 0.85rem; font-weight: 700; color: #555; }
+
+  .bar-bg {
+    width: 100px; height: 14px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #5DBB63, #FFD700);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  .coins-display {
+    display: flex; align-items: center; gap: 5px;
+    background: #FFD700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #7a5100;
+    box-shadow: 0 3px 0 #b8860b;
+  }
+
+  .zoo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .animal-enclosure {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    border: 3px solid #e8d8b0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .animal-enclosure::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 8px;
+    border-radius: 17px 17px 0 0;
+  }
+  .enclosure-lion::before { background: linear-gradient(90deg, #FFD700, #FF9A3C); }
+  .enclosure-elephant::before { background: linear-gradient(90deg, #B0BEC5, #78909C); }
+  .enclosure-panda::before { background: linear-gradient(90deg, #fff, #444); }
+  .enclosure-giraffe::before { background: linear-gradient(90deg, #FFE066, #FF9A3C); }
+  .enclosure-penguin::before { background: linear-gradient(90deg, #26C6DA, #0097A7); }
+  .enclosure-monkey::before { background: linear-gradient(90deg, #A1887F, #6D4C41); }
+
+  .animal-enclosure:active { transform: scale(0.96); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+  .animal-emoji-big { font-size: 3.5rem; display: block; margin: 4px 0; line-height: 1; }
+
+  .animal-name {
+    font-weight: 800;
+    font-size: 1rem;
+    color: #444;
+    margin: 4px 0 2px;
+  }
+
+  .needs-row { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+  .need-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.15);
+  }
+  .need-dot.hungry { background: var(--red); }
+  .need-dot.dirty { background: var(--orange); }
+  .need-dot.bored { background: var(--purple); }
+  .need-dot.ok { background: #c8e6c9; }
+
+  .emotion-badge {
+    position: absolute; top: 14px; right: 10px;
+    font-size: 1.2rem;
+    animation: emotionBounce 1.5s ease-in-out infinite;
+  }
+  @keyframes emotionBounce { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-5px) scale(1.2);} }
+
+  .happiness-mini {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #888;
+    margin-top: 4px;
+  }
+
+  /* ========== CARE SCREEN ========== */
+  #care-screen {
+    background: linear-gradient(160deg, #e8f5e9 0%, #fff8e7 100%);
+    position: relative;
+  }
+
+  .care-header {
+    background: white;
+    border-bottom: 3px dashed #a5d6a7;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .back-btn {
+    background: #5DBB63;
+    color: white;
+    border: none;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 #3A9E42;
+    transition: transform 0.1s;
+  }
+  .back-btn:active { transform: translateY(2px); }
+
+  .care-animal-title {
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: #333;
+  }
+
+  .care-main {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .animal-display {
+    position: relative;
+    text-align: center;
+  }
+
+  .care-animal-emoji {
+    font-size: 7rem;
+    display: block;
+    animation: idleFloat 3s ease-in-out infinite;
+    filter: drop-shadow(0 8px 15px rgba(0,0,0,0.15));
+  }
+  @keyframes idleFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+
+  .speech-bubble {
+    background: white;
+    border-radius: 20px;
+    padding: 12px 18px;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #333;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 2.5px solid #e0e0e0;
+    position: relative;
+    max-width: 240px;
+    text-align: center;
+    margin-top: -10px;
+  }
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    top: -14px; left: 50%;
+    transform: translateX(-50%);
+    border: 8px solid transparent;
+    border-bottom-color: #e0e0e0;
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    top: -10px; left: 50%;
+    transform: translateX(-50%);
+    border: 7px solid transparent;
+    border-bottom-color: white;
+  }
+
+  .needs-panel {
+    background: white;
+    border-radius: 20px;
+    padding: 16px;
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border: 2.5px solid #e8f5e9;
+  }
+
+  .needs-title { font-weight: 800; font-size: 1rem; color: #555; margin-bottom: 12px; }
+
+  .need-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .need-icon { font-size: 1.4rem; width: 30px; text-align: center; }
+  .need-label { font-weight: 700; font-size: 0.9rem; color: #555; width: 60px; }
+  .need-bar-bg { flex: 1; height: 16px; background: #f0f0f0; border-radius: 10px; overflow: hidden; }
+  .need-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.6s ease;
+  }
+  .need-bar-fill.hunger-bar { background: linear-gradient(90deg, #FF6B6B, #FF9A3C); }
+  .need-bar-fill.hygiene-bar { background: linear-gradient(90deg, #26C6DA, #26A69A); }
+  .need-bar-fill.fun-bar { background: linear-gradient(90deg, #B388FF, #7C4DFF); }
+
+  .actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+
+  .action-btn {
+    background: white;
+    border: 3px solid #e0e0e0;
+    border-radius: 18px;
+    padding: 14px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+  }
+
+  .action-btn:active { transform: scale(0.94); }
+
+  .action-btn.feed { border-color: #FF9A3C; background: #fff8f0; }
+  .action-btn.feed:active { background: #ffe0b2; }
+  .action-btn.bath { border-color: #26C6DA; background: #e0f7fa; }
+  .action-btn.bath:active { background: #b2ebf2; }
+  .action-btn.play { border-color: #B388FF; background: #f3e5f5; }
+  .action-btn.play:active { background: #e1bee7; }
+
+  .action-icon { font-size: 2rem; }
+  .action-label {
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: #555;
+  }
+
+  /* ========== MINI GAME ========== */
+  #minigame-screen {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .minigame-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: white;
+    text-align: center;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .minigame-subtitle {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .food-item {
+    background: white;
+    border-radius: 18px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 2.5rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    transition: transform 0.15s;
+    border: 3px solid transparent;
+  }
+
+  .food-item:active { transform: scale(0.9); }
+  .food-item.correct { border-color: #5DBB63; background: #e8f5e9; animation: correctPop 0.4s ease; }
+  .food-item.wrong { border-color: #FF6B6B; background: #ffebee; animation: wrongShake 0.4s ease; }
+
+  @keyframes correctPop { 0%{transform:scale(1);} 50%{transform:scale(1.3);} 100%{transform:scale(1);} }
+  @keyframes wrongShake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
+
+  .minigame-score {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #FFD700;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+  }
+
+  /* ========== REWARD POPUP ========== */
+  .popup-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .popup-overlay.show { opacity: 1; pointer-events: all; }
+
+  .popup-box {
+    background: white;
+    border-radius: 28px;
+    padding: 30px 28px;
+    text-align: center;
+    max-width: 300px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    transform: scale(0.7);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .popup-overlay.show .popup-box { transform: scale(1); }
+
+  .popup-emoji { font-size: 4rem; display: block; margin-bottom: 10px; }
+  .popup-title { font-weight: 800; font-size: 1.5rem; color: #333; margin-bottom: 8px; }
+  .popup-msg { font-size: 0.95rem; color: #666; font-weight: 600; margin-bottom: 18px; }
+  .popup-coins { font-size: 1.1rem; font-weight: 800; color: #b8860b; margin-bottom: 18px; }
+
+  .popup-ok-btn {
+    background: linear-gradient(135deg, #5DBB63, #3A9E42);
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 50px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #2d7a31;
+    transition: transform 0.1s;
+  }
+  .popup-ok-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #2d7a31; }
+
+  /* ========== CONFETTI ========== */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2000;
+    animation: confettiFall 1.5s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+
+  /* ========== FLOATING PARTICLES ========== */
+  .particle {
+    position: fixed;
+    font-size: 1.5rem;
+    pointer-events: none;
+    z-index: 500;
+    animation: floatUp 1.2s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) scale(1.4); }
+  }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width: 360px) {
+    .zoo-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; }
+    .animal-emoji-big { font-size: 3rem; }
+  }
+
+  @media (min-width: 500px) {
+    .zoo-grid { max-width: 480px; }
+  }
+
+  /* status indicator tag */
+  .status-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 2px;
+  }
+  .status-tag.happy { background: #c8e6c9; color: #2e7d32; }
+  .status-tag.needs-care { background: #ffccbc; color: #bf360c; }
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen" class="screen active">
+  <div class="clouds">
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+  </div>
+  <div class="sun-decoration"></div>
+  <div class="title-content">
+    <span class="title-emoji">🦁</span>
+    <h1 class="game-title">ZooKeeper<br>Junior</h1>
+    <p class="game-subtitle">Take care of your animal friends! 🌿</p>
+    <div class="animal-row">
+      <span class="mini-animal">🐘</span>
+      <span class="mini-animal">🐼</span>
+      <span class="mini-animal">🦒</span>
+      <span class="mini-animal">🐧</span>
+      <span class="mini-animal">🐵</span>
+    </div>
+    <button class="play-btn" onclick="startGame()">▶ PLAY!</button>
+  </div>
+  <div class="grass-ground"></div>
+  <div class="flowers">
+    <span>🌻</span><span>🌸</span><span>🌼</span><span>🌸</span><span>🌻</span>
+  </div>
+</div>
+
+<!-- ZOO SCREEN -->
+<div id="zoo-screen" class="screen">
+  <div class="top-bar">
+    <div class="zoo-name">🌿 My Zoo</div>
+    <div class="happiness-bar">
+      <span class="happiness-label">😊</span>
+      <div class="bar-bg"><div class="bar-fill" id="global-happiness" style="width:80%"></div></div>
+    </div>
+    <div class="coins-display">🪙 <span id="coin-count">20</span></div>
+  </div>
+  <div class="zoo-grid" id="zoo-grid"></div>
+</div>
+
+<!-- CARE SCREEN -->
+<div id="care-screen" class="screen">
+  <div class="care-header">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <div>
+      <div class="care-animal-title" id="care-animal-name">Lion</div>
+      <div style="font-size:0.8rem;color:#888;font-weight:600;">Tap actions to care!</div>
+    </div>
+  </div>
+  <div class="care-main">
+    <div class="animal-display">
+      <span class="care-animal-emoji" id="care-emoji">🦁</span>
+    </div>
+    <div class="speech-bubble" id="speech-bubble">I'm hungry! 🍖</div>
+    <div class="needs-panel">
+      <div class="needs-title">🎯 Needs</div>
+      <div class="need-item">
+        <span class="need-icon">🍎</span>
+        <span class="need-label">Hunger</span>
+        <div class="need-bar-bg"><div class="need-bar-fill hunger-bar" id="hunger-bar" style="width:50%"></div></div>
+      </div>
+      <div class="need-item">
+        <span class="need-icon">🛁</span>
+        <span class="need-label">Clean</span>
+        <div class="need-bar-bg"><div class="need-bar-fill hygiene-bar" id="hygiene-bar" style="width:70%"></div></div>
+      </div>
+      <div class="need-item">
+        <span class="need-icon">🎮</span>
+        <span class="need-label">Fun</span>
+        <div class="need-bar-bg"><div class="need-bar-fill fun-bar" id="fun-bar" style="width:40%"></div></div>
+      </div>
+    </div>
+    <div class="actions-grid">
+      <button class="action-btn feed" onclick="doAction('feed')">
+        <span class="action-icon">🍎</span>
+        <span class="action-label">FEED</span>
+      </button>
+      <button class="action-btn bath" onclick="doAction('bath')">
+        <span class="action-icon">🛁</span>
+        <span class="action-label">WASH</span>
+      </button>
+      <button class="action-btn play" onclick="doAction('play')">
+        <span class="action-icon">🎾</span>
+        <span class="action-label">PLAY</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MINIGAME SCREEN -->
+<div id="minigame-screen" class="screen">
+  <div class="minigame-title" id="mg-title">🍎 Feed the Lion!</div>
+  <span style="font-size:5rem;" id="mg-animal-emoji">🦁</span>
+  <div class="minigame-subtitle" id="mg-instruction">Tap the correct food!</div>
+  <div class="minigame-score">⭐ Score: <span id="mg-score">0</span> / 3</div>
+  <div class="food-grid" id="food-grid"></div>
+  <button class="play-btn" style="font-size:1rem;padding:12px 30px;" onclick="goBackFromMinigame()">← Back</button>
+</div>
+
+<!-- REWARD POPUP -->
+<div class="popup-overlay" id="reward-popup">
+  <div class="popup-box">
+    <span class="popup-emoji" id="popup-emoji">🌟</span>
+    <div class="popup-title" id="popup-title">Amazing!</div>
+    <div class="popup-msg" id="popup-msg">You fed the lion!</div>
+    <div class="popup-coins" id="popup-coins">+5 🪙 coins earned!</div>
+    <button class="popup-ok-btn" onclick="closePopup()">Yay! 🎉</button>
+  </div>
+</div>
+
+<script>
+// ========== GAME STATE ==========
+const ANIMALS = [
+  { id:'lion',     emoji:'🦁', name:'Leo the Lion',    food:'🍖', class:'enclosure-lion',     speech:{ hungry:"I want meat! 🍖", dirty:"I need a bath! 🛁", bored:"Let's play! 🎾", happy:"ROAR! I'm happy! 😄" } },
+  { id:'elephant', emoji:'🐘', name:'Ella the Elephant',food:'🌿', class:'enclosure-elephant', speech:{ hungry:"I want leaves! 🌿", dirty:"Wash me please! 🛁", bored:"Play with me! 🎾", happy:"Trumpet! 🎺 So happy!" } },
+  { id:'panda',    emoji:'🐼', name:'Pip the Panda',   food:'🎋', class:'enclosure-panda',    speech:{ hungry:"Bamboo please! 🎋", dirty:"I'm all muddy! 🛁", bored:"Roll with me! 🎾", happy:"*munch munch* 😄" } },
+  { id:'giraffe',  emoji:'🦒', name:'Gigi the Giraffe',food:'🍃', class:'enclosure-giraffe',  speech:{ hungry:"Tall tree leaves! 🍃", dirty:"Scrub my spots! 🛁", bored:"Chase me! 🎾", happy:"My neck feels great! 😄" } },
+  { id:'penguin',  emoji:'🐧', name:'Pete the Penguin', food:'🐟', class:'enclosure-penguin',  speech:{ hungry:"Fish please! 🐟", dirty:"Ice bath time! 🛁", bored:"Waddle race? 🎾", happy:"Sliding! Wheee! 😄" } },
+  { id:'monkey',   emoji:'🐵', name:'Max the Monkey',  food:'🍌', class:'enclosure-monkey',   speech:{ hungry:"Banana! 🍌", dirty:"Groom me! 🛁", bored:"Swing with me! 🎾", happy:"OOH OOH AHH! 😄" } },
+];
+
+const FOOD_OPTIONS = ['🍎','🍌','🍖','🎋','🍃','🐟','🍊','🥕','🌽','🍇'];
+const BATH_PARTICLES = ['💦','🫧','✨','💧'];
+const PLAY_PARTICLES = ['⭐','🎾','🎊','💫','🌟'];
+
+let state = {
+  coins: 20,
+  currentAnimal: null,
+  animals: {},
+  minigame: { type: null, score: 0, target: null, needed: 3 }
+};
+
+// Init animal states
+ANIMALS.forEach(a => {
+  state.animals[a.id] = {
+    hunger: Math.floor(Math.random() * 50) + 20,
+    hygiene: Math.floor(Math.random() * 50) + 30,
+    fun: Math.floor(Math.random() * 50) + 20,
+  };
+});
+
+// ========== SCREENS ==========
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  renderZoo();
+  showScreen('zoo-screen');
+  setInterval(tickNeeds, 8000);
+}
+
+function goBack() {
+  renderZoo();
+  showScreen('zoo-screen');
+}
+
+function goBackFromMinigame() {
+  showScreen('care-screen');
+}
+
+// ========== ZOO RENDER ==========
+function renderZoo() {
+  const grid = document.getElementById('zoo-grid');
+  grid.innerHTML = '';
+  let totalHappy = 0;
+
+  ANIMALS.forEach(animal => {
+    const s = state.animals[animal.id];
+    const avgHappy = (s.hunger + s.hygiene + s.fun) / 3;
+    totalHappy += avgHappy;
+    const needsCare = s.hunger < 40 || s.hygiene < 40 || s.fun < 40;
+    const emotionEmoji = avgHappy > 70 ? '😄' : avgHappy > 45 ? '😐' : '😢';
+
+    const el = document.createElement('div');
+    el.className = `animal-enclosure ${animal.class}`;
+    el.onclick = () => openAnimal(animal.id);
+    el.innerHTML = `
+      <div class="emotion-badge">${emotionEmoji}</div>
+      <span class="animal-emoji-big">${animal.emoji}</span>
+      <div class="animal-name">${animal.name.split(' ')[0]}</div>
+      <div class="needs-row">
+        <div class="need-dot ${s.hunger < 40 ? 'hungry' : 'ok'}" title="Hunger"></div>
+        <div class="need-dot ${s.hygiene < 40 ? 'dirty' : 'ok'}" title="Hygiene"></div>
+        <div class="need-dot ${s.fun < 40 ? 'bored' : 'ok'}" title="Fun"></div>
+      </div>
+      <div class="happiness-mini">${Math.round(avgHappy)}% happy</div>
+      <span class="status-tag ${needsCare ? 'needs-care' : 'happy'}">${needsCare ? '❗ Needs care' : '✓ Happy'}</span>
+    `;
+    grid.appendChild(el);
+  });
+
+  const globalPct = Math.round(totalHappy / ANIMALS.length);
+  document.getElementById('global-happiness').style.width = globalPct + '%';
+  document.getElementById('coin-count').textContent = state.coins;
+}
+
+// ========== ANIMAL CARE ==========
+function openAnimal(id) {
+  state.currentAnimal = id;
+  const animal = ANIMALS.find(a => a.id === id);
+  const s = state.animals[id];
+
+  document.getElementById('care-animal-name').textContent = animal.name;
+  document.getElementById('care-emoji').textContent = animal.emoji;
+  updateCareUI(id);
+  showScreen('care-screen');
+}
+
+function updateCareUI(id) {
+  const animal = ANIMALS.find(a => a.id === id);
+  const s = state.animals[id];
+
+  document.getElementById('hunger-bar').style.width = s.hunger + '%';
+  document.getElementById('hygiene-bar').style.width = s.hygiene + '%';
+  document.getElementById('fun-bar').style.width = s.fun + '%';
+
+  // Speech
+  let msg;
+  if (s.hunger < 40) msg = animal.speech.hungry;
+  else if (s.hygiene < 40) msg = animal.speech.dirty;
+  else if (s.fun < 40) msg = animal.speech.bored;
+  else msg = animal.speech.happy;
+  document.getElementById('speech-bubble').textContent = msg;
+}
+
+function doAction(type) {
+  const id = state.currentAnimal;
+  const animal = ANIMALS.find(a => a.id === id);
+
+  if (type === 'feed') {
+    launchMinigame('feed', id, animal);
+  } else if (type === 'bath') {
+    launchMinigame('bath', id, animal);
+  } else if (type === 'play') {
+    launchMinigame('play', id, animal);
+  }
+}
+
+// ========== MINI GAMES ==========
+function launchMinigame(type, animalId, animal) {
+  state.minigame = { type, animalId, score: 0, needed: 3 };
+  document.getElementById('mg-animal-emoji').textContent = animal.emoji;
+
+  if (type === 'feed') {
+    document.getElementById('mg-title').textContent = `🍎 Feed ${animal.name.split(' ')[0]}!`;
+    document.getElementById('mg-instruction').textContent = `Find the right food: ${animal.food}`;
+    renderFoodGame(animal);
+  } else if (type === 'bath') {
+    document.getElementById('mg-title').textContent = `🛁 Wash ${animal.name.split(' ')[0]}!`;
+    document.getElementById('mg-instruction').textContent = 'Tap the soap bubbles! 🫧';
+    renderBubbleGame();
+  } else if (type === 'play') {
+    document.getElementById('mg-title').textContent = `🎾 Play with ${animal.name.split(' ')[0]}!`;
+    document.getElementById('mg-instruction').textContent = 'Tap the bouncing balls! ⭐';
+    renderPlayGame();
+  }
+
+  document.getElementById('mg-score').textContent = '0';
+  showScreen('minigame-screen');
+}
+
+function renderFoodGame(animal) {
+  const grid = document.getElementById('food-grid');
+  grid.innerHTML = '';
+  // Pick 5 wrong foods + 1 correct
+  const wrongs = FOOD_OPTIONS.filter(f => f !== animal.food).sort(() => Math.random()-0.5).slice(0,5);
+  const allFoods = [...wrongs, animal.food].sort(() => Math.random()-0.5);
+
+  allFoods.forEach(food => {
+    const btn = document.createElement('div');
+    btn.className = 'food-item';
+    btn.textContent = food;
+    btn.onclick = () => checkFood(btn, food, animal.food, animal);
+    grid.appendChild(btn);
+  });
+}
+
+function checkFood(btn, selected, correct, animal) {
+  if (btn.dataset.used) return;
+  btn.dataset.used = 'true';
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    state.minigame.score++;
+    document.getElementById('mg-score').textContent = state.minigame.score;
+    spawnParticle(btn, '⭐');
+    if (state.minigame.score >= state.minigame.needed) {
+      setTimeout(() => finishMinigame('feed'), 500);
+    } else {
+      setTimeout(() => renderFoodGame(animal), 600);
+    }
+  } else {
+    btn.classList.add('wrong');
+    spawnParticle(btn, '❌');
+    setTimeout(() => { btn.classList.remove('wrong'); delete btn.dataset.used; }, 500);
+  }
+}
+
+function renderBubbleGame() {
+  const grid = document.getElementById('food-grid');
+  grid.innerHTML = '';
+  const bubbles = ['🫧','🫧','🫧','🫧','💧','💧'];
+  bubbles.sort(() => Math.random()-0.5).forEach((b, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'food-item';
+    btn.textContent = b;
+    btn.onclick = () => {
+      if (btn.dataset.used) return;
+      btn.dataset.used = 'true';
+      btn.classList.add('correct');
+      state.minigame.score++;
+      document.getElementById('mg-score').textContent = state.minigame.score;
+      spawnParticle(btn, '💦');
+      if (state.minigame.score >= state.minigame.needed) {
+        setTimeout(() => finishMinigame('bath'), 500);
+      } else {
+        setTimeout(() => renderBubbleGame(), 600);
+      }
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function renderPlayGame() {
+  const grid = document.getElementById('food-grid');
+  grid.innerHTML = '';
+  const items = ['🎾','🎾','🎾','🌀','🌀','⚽'];
+  items.sort(() => Math.random()-0.5).forEach(item => {
+    const btn = document.createElement('div');
+    btn.className = 'food-item';
+    btn.textContent = item;
+    btn.style.animation = `correctPop ${0.5 + Math.random()}s ease-in-out infinite`;
+    btn.onclick = () => {
+      if (btn.dataset.used) return;
+      btn.dataset.used = 'true';
+      if (item === '🎾' || item === '⚽') {
+        btn.classList.add('correct');
+        state.minigame.score++;
+        document.getElementById('mg-score').textContent = state.minigame.score;
+        spawnParticle(btn, '⭐');
+        if (state.minigame.score >= state.minigame.needed) {
+          setTimeout(() => finishMinigame('play'), 500);
+        } else {
+          setTimeout(() => renderPlayGame(), 600);
+        }
+      } else {
+        btn.classList.add('wrong');
+        spawnParticle(btn, '💫');
+        setTimeout(() => { btn.classList.remove('wrong'); delete btn.dataset.used; }, 500);
+      }
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function finishMinigame(type) {
+  const id = state.minigame.animalId;
+  const s = state.animals[id];
+  const earned = 5;
+  state.coins += earned;
+
+  if (type === 'feed') { s.hunger = Math.min(100, s.hunger + 45); }
+  else if (type === 'bath') { s.hygiene = Math.min(100, s.hygiene + 45); }
+  else if (type === 'play') { s.fun = Math.min(100, s.fun + 45); }
+
+  launchConfetti();
+
+  const msgs = {
+    feed: ['Yummy! 😋', 'So tasty! 🍽️', 'Delicious! 🌟'],
+    bath: ['Squeaky clean! 🫧', 'So fresh! ✨', 'Shiny! 💦'],
+    play: ['So fun! 🎉', 'Wheee! ⭐', 'Best day ever! 🌟'],
+  };
+  const emojis = { feed:'🍎', bath:'🛁', play:'🎾' };
+  const randMsg = msgs[type][Math.floor(Math.random()*3)];
+
+  document.getElementById('popup-emoji').textContent = emojis[type];
+  document.getElementById('popup-title').textContent = randMsg;
+  document.getElementById('popup-msg').textContent = `You took great care! 🌿`;
+  document.getElementById('popup-coins').textContent = `+${earned} 🪙 coins earned!`;
+  document.getElementById('reward-popup').classList.add('show');
+}
+
+function closePopup() {
+  document.getElementById('reward-popup').classList.remove('show');
+  const id = state.currentAnimal;
+  updateCareUI(id);
+  document.getElementById('coin-count').textContent = state.coins;
+  showScreen('care-screen');
+}
+
+// ========== TICK ==========
+function tickNeeds() {
+  ANIMALS.forEach(a => {
+    const s = state.animals[a.id];
+    s.hunger = Math.max(5, s.hunger - (Math.random() * 8 + 3));
+    s.hygiene = Math.max(5, s.hygiene - (Math.random() * 6 + 2));
+    s.fun = Math.max(5, s.fun - (Math.random() * 10 + 4));
+  });
+
+  const zooVisible = document.getElementById('zoo-screen').classList.contains('active');
+  if (zooVisible) renderZoo();
+}
+
+// ========== PARTICLES & FX ==========
+function spawnParticle(el, emoji) {
+  const rect = el.getBoundingClientRect();
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = emoji;
+  p.style.left = (rect.left + rect.width/2 - 15) + 'px';
+  p.style.top = rect.top + 'px';
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 1200);
+}
+
+function launchConfetti() {
+  const colors = ['#FF6B6B','#FFD700','#5DBB63','#26C6DA','#B388FF','#FF9A3C'];
+  for (let i = 0; i < 30; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.top = '-20px';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = (1 + Math.random()) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2000);
+  }
+}
+</script>
+</body>
+</html>
